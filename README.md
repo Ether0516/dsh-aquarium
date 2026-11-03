@@ -2,7 +2,7 @@
 
 为 DeepSeek Harness 添加一个透明背景的鲸鱼娘桌宠，跟随当前会话切换思考、回答、工具执行、等待确认和完成等动作。
 
-**0.4.0 预览版 · 目标 DSH Desktop 0.2.0-rc.2 · MIT**
+**0.4.1 预览版 · 已验证 DSH Desktop 0.2.1-rc.5 · MIT**
 
 [下载安装包](https://github.com/Ether0516/dsh-aquarium/releases) · [维护形象和动作](SKINS.md) · [开发说明](CONTRIBUTING.md)
 
@@ -20,17 +20,17 @@
 - 像素化默认关闭，开启后采用低分辨率与最近邻放大。原始素材已有插画风格，关闭像素化保留更多原图细节。
 - 样式、精灵图、动作帧序、速度和状态映射独立配置；多个样式自动出现选择框。
 
-Windows 浮窗属于预览功能：已验证编译、透明素材绘制与状态通信，实际 DSH 重启加载、跨窗口鼠标拖动和真实模型任务中的完整动画仍需要实机验证。其余已执行的检查见 [DEVELOPMENT.md](DEVELOPMENT.md)。
+Windows 浮窗属于预览功能：已验证编译、透明素材绘制与状态通信，已在 DSH 0.2.1-rc.5 重启后验证显示；跨窗口鼠标拖动和真实模型任务中的完整动画仍需实测。其余已执行的检查见 [DEVELOPMENT.md](DEVELOPMENT.md)。
 
 ## 安装
 
 先启动一次 DSH Desktop，让它初始化桌面配置，再完全退出应用，包括托盘进程。
 
-1. 在 [Releases](https://github.com/Ether0516/dsh-aquarium/releases) 下载 `dsh-aquarium-0.4.0.tgz`。
+1. 在 [Releases](https://github.com/Ether0516/dsh-aquarium/releases) 下载 `dsh-aquarium-0.4.1.tgz`。
 2. 在安装包所在目录打开终端，使用 **DSH 桌面版自带的** `dsh` 命令安装：
 
 ```powershell
-dsh plugin --profile desktop add ".\dsh-aquarium-0.4.0.tgz" --offline
+dsh plugin --profile desktop add ".\dsh-aquarium-0.4.1.tgz" --offline
 ```
 
 3. 重新打开 DSH，在「设置 → DSH桌宠」调整选项。
@@ -85,3 +85,7 @@ npm run pack:local
 Windows 浮窗源码位于 `native/DesktopPet.cs`，重新编译使用 `npm run build:native`。详细步骤见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 代码使用 [MIT License](LICENSE)。默认角色素材为 AI 生成，生成方式、提示词与设计参考记录在 [IMAGE-PROMPT.md](IMAGE-PROMPT.md)；仓库不包含用户提供的参考原图。欢迎通过 [Issues](https://github.com/Ether0516/dsh-aquarium/issues) 反馈问题。
+
+## 兼容性
+
+支持 Dsh `0.2.0-rc.2` 及 `0.2.1` 系列（从 rc.2 起）。已验证 Windows x64 上的 `0.2.1-rc.2`、`0.2.1-rc.5`。同一系列的小更新不会仅因版本号变化被停用；升级到 `0.2.2` 及以上仍需重新验证接口。
