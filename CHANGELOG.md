@@ -1,5 +1,15 @@
 # 更新记录
 
+## 0.4.3 — 2026-12-21
+
+- 适配 DSH 0.3.0-rc.4：声明 `engines.dsh: "^0.3.0-rc.4"` 并更新 `peerDependencies` 兼容范围。
+
+## 0.4.2 — 2026-11-23
+
+- 适配 DSH 0.2.3-alpha.2：声明 `engines.dsh: "^0.2.3-alpha.2"` 并更新 `peerDependencies` 兼容范围。
+- 适配会话状态服务拆分：在 `dsh.client.inject` 中加入 `@deepseek-ai/dsh-client-ui-session-status`，在客户端 `inject` 中显式注入 `uiSession.sessionStatus`。
+- 改用官方 `settings.section.icon` 插槽注册设置侧栏图标，并为浮层添加 `data-window-drag-exclude`。
+
 ## 0.4.1 — 2026-11-03
 
 - 修复 Dsh 更新后因精确版本限制而被停用的问题，兼容范围覆盖 0.2.1 系列。

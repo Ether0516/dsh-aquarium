@@ -115,9 +115,10 @@ test('cross-window preferences follow storage updates, including reset',()=>{
 });
 test('built lazy client registers public slots and unloads owned resources',async()=>{
   const styles=[];const effects=[];const slots=[];const f=fixture();f.controller.dispose();
-  const {apply}=exportsOf({document:{body:{},querySelectorAll:()=>[],createElement:()=>({dataset:{},remove(){styles.pop();}}),head:{appendChild:style=>styles.push(style)}},MutationObserver:class{observe(){}disconnect(){}}});
+  const {apply,inject}=exportsOf({document:{body:{},querySelectorAll:()=>[],createElement:()=>({dataset:{},remove(){styles.pop();}}),head:{appendChild:style=>styles.push(style)}}});
+  assert.ok(inject.includes('uiSession.sessionStatus'));
   const ctx={...f.ctx,effect:fn=>{effects.push(fn());},slots:{inject:(name,fn)=>fn(),register:(options)=>{slots.push(options.name);}}};
-  await apply(ctx);assert.equal(styles.length,1);assert.deepEqual(slots,['shell.overlay','settings.section']);
+  await apply(ctx);assert.equal(styles.length,1);assert.deepEqual(slots,['shell.overlay','settings.section','settings.section.icon']);
   for(const cleanup of effects.reverse()) cleanup();assert.equal(styles.length,0);assert.equal(f.current.count,0);assert.equal(f.binding.eventSource.count,0);
 });
 test('sprite actions return through neutral poses and coalesce rapid status changes',()=>{

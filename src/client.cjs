@@ -67,7 +67,7 @@ function Aquarium({preferences,activity,desktop}) {
   const down=event=>{if(event.button!==0)return;event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);drag.current={x:event.clientX,y:event.clientY,position};};
   const move=event=>{if(!drag.current)return;setMoving({x:drag.current.position.x+event.clientX-drag.current.x,y:drag.current.position.y+event.clientY-drag.current.y});};
   const end=event=>{if(!drag.current)return;if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);preferences.update({position});drag.current=null;setMoving(null);};
-  return h('div',{className:'aq-widget',style:{left:position.x,top:position.y,width:side,height:side},onPointerDown:down,onPointerMove:move,onPointerUp:end,onPointerCancel:end,'data-state':state.mode},h(AnimatedPet,{mode:state.mode,paused:prefs.paused,size:side,skin:selectedSkin(prefs.skin),pixelated:prefs.pixelated}));
+  return h('div',{className:'aq-widget','data-window-drag-exclude':'',style:{left:position.x,top:position.y,width:side,height:side},onPointerDown:down,onPointerMove:move,onPointerUp:end,onPointerCancel:end,'data-state':state.mode},h(AnimatedPet,{mode:state.mode,paused:prefs.paused,size:side,skin:selectedSkin(prefs.skin),pixelated:prefs.pixelated}));
 }
 function AquariumSettings({preferences}) {
   const prefs=usePreferences(preferences);const [mode,setMode]=React.useState('idle');const sizeId=React.useId();
@@ -89,23 +89,24 @@ function AquariumSettings({preferences}) {
       h('label',{className:'aq-option-row'},h('span',null,'像素化'),h('input',{type:'checkbox',checked:prefs.pixelated,onChange:event=>preferences.update({pixelated:event.target.checked})}))),
     preferences.error?h('p',{role:'status',className:'aq-description'},preferences.error):null);
 }
-// DSH 0.2 has a fixed nav glyph map. Give only this settings row a paw glyph.
-function settingsNavIcon() {
-  const mark=()=>{
-    for(const button of document.querySelectorAll('[data-shortcut-modal="settings"] nav button'))if(button.querySelector('span')?.textContent==='DSH桌宠')button.setAttribute('data-dsh-pet-nav','');
-  };
-  const observer=new MutationObserver(mark);observer.observe(document.body,{childList:true,subtree:true});mark();
-  return()=>{observer.disconnect();for(const button of document.querySelectorAll('[data-dsh-pet-nav]'))button.removeAttribute('data-dsh-pet-nav');};
+function PawIcon({size=16}) {
+  return h('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.6,'aria-hidden':true},
+    h('ellipse',{cx:5.5,cy:9,rx:2,ry:2.7,transform:'rotate(-22 5.5 9)'}),
+    h('ellipse',{cx:10,cy:5.5,rx:2,ry:2.7}),
+    h('ellipse',{cx:15.2,cy:5.5,rx:2,ry:2.7}),
+    h('ellipse',{cx:19.5,cy:9,rx:2,ry:2.7,transform:'rotate(22 19.5 9)'}),
+    h('path',{d:'M6.4 17.2c0-2 2.1-3.3 3.2-4.7 1.3-1.8 3.5-1.8 4.8 0 1.1 1.4 3.2 2.7 3.2 4.7 0 2.2-2.7 3.2-5.6 2.2-2.9 1-5.6 0-5.6-2.2Z'}));
 }
-const inject=['slots','sessions','uiSession','connection','remote'];
+const inject=['slots','sessions','uiSession','uiSession.sessionStatus','connection','remote'];
 async function apply(ctx) {
   if(ctx.remote)await mountDesktopRemote(ctx);
   ctx.effect(()=>{const style=document.createElement('style');style.dataset.plugin=AQUARIUM_ID;style.textContent=AQUARIUM_CSS;document.head.appendChild(style);return()=>style.remove();});
   let storage;try{storage=window.localStorage;}catch{}
   const preferences=new Preferences(storage,window);const activity=new ActivityController(ctx);
   const desktop=new DesktopBridge(ctx,preferences,activity);
-  ctx.effect(()=>()=>{desktop.dispose();activity.dispose();preferences.dispose();});ctx.effect(settingsNavIcon);
+  ctx.effect(()=>()=>{desktop.dispose();activity.dispose();preferences.dispose();});
   ctx.slots.inject('shell.overlay',()=>ctx.slots.register({name:'shell.overlay',id:AQUARIUM_ID,order:40,inject:()=>({preferences,activity,desktop})},Aquarium));
   ctx.slots.inject('settings.section',()=>ctx.slots.register({name:'settings.section',id:'dsh-aquarium-settings',order:4,label:'DSH桌宠',inject:()=>({preferences})},AquariumSettings));
+  ctx.slots.inject('settings.section.icon',()=>ctx.slots.register({name:'settings.section.icon',id:'dsh-aquarium-settings'},PawIcon));
 }
 module.exports={apply,inject,Preferences,ActivityController,DesktopBridge,Aquarium,AquariumSettings,AnimatedPet,Sprite,loadSpriteSheet,selectedSkin};
